@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rescue Operations | Community Mesh</title>
+    <link rel="stylesheet" href="/css/style.css?v=rbac-2">
+</head>
+<body data-guard="ADMIN">
+<nav>
+    <div class="logo">Community<span>Mesh</span></div>
+    <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="sos.html">SOS</a></li>
+        <li><a href="mesh.html">Mesh Communication</a></li>
+        <li><a href="network-map.html">Network Map</a></li>
+        <li><a href="incidents.html">Incidents</a></li>
+        <li><a href="response.html">Rescue Tracking</a></li>
+    </ul>
+    <div class="profile-menu">
+        <button class="profile-trigger" type="button" aria-expanded="false" onclick="toggleProfileMenu(event)">
+            <span class="profile-avatar">👤</span><span class="profile-trigger-label">Account</span> ▾
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+            <div class="profile-dropdown-head"><strong id="menuUserName">My Account</strong><small id="menuUserEmail">Not logged in</small></div>
+            <a href="profile.html">👤 My Profile</a>
+            <a href="login.html" data-auth-link="login">↪ Login</a>
+            <a href="signup.html" data-auth-link="signup">＋ Sign Up</a>
+            <button type="button" id="logoutButton" onclick="logoutUser()">⇥ Logout</button>
+        </div>
+    </div>
+</nav>
+
+<main class="page">
+    <div class="section-title">
+        <h2>Rescue <span>Operations</span></h2>
+        <p>View every request, assign or reassign teams, and move emergencies from submission to completion. Administrators only.</p>
+    </div>
+
+    <div class="response-stats five">
+        <div><strong id="rescueReceived">0</strong><span>Submitted</span></div>
+        <div><strong id="rescueAssigned">0</strong><span>Assigned</span></div>
+        <div><strong id="rescueEnRoute">0</strong><span>En Route</span></div>
+        <div><strong id="rescueInProgress">0</strong><span>In Progress</span></div>
+        <div><strong id="rescueResolved">0</strong><span>Completed</span></div>
+    </div>
+
+    <div class="sos-panel" id="assignPanel" style="max-width:720px;margin-bottom:30px;">
+        <h3>Register Rescue Team</h3>
+        <form onsubmit="createRescueTeam(event)">
+            <div class="type-grid" style="grid-template-columns:1fr 1fr; gap:12px;">
+                <input id="teamName" placeholder="Team name" required maxlength="120">
+                <input id="teamSpecialty" placeholder="Specialty" required maxlength="120">
+                <input id="teamMembers" type="number" min="1" max="100" value="4" placeholder="Team size" required>
+                <input id="teamLatitude" type="number" step="any" min="-90" max="90" placeholder="Latitude (optional)">
+                <input id="teamLongitude" type="number" step="any" min="-180" max="180" placeholder="Longitude (optional)">
+                <button class="btn secondary" type="submit">Register Team</button>
+            </div>
+        </form>
+        <hr style="margin:22px 0;border-color:#31506d;">
+        <h3>Assign Rescue Team</h3>
+        <div class="type-grid" style="grid-template-columns:1fr 1fr; gap:12px;">
+            <select id="assignSosSelect"></select>
+            <select id="assignTeamSelect"></select>
+        </div>
+        <input id="assignNotes" placeholder="Assignment notes" style="width:100%;margin-top:12px;padding:10px;border-radius:8px;border:1px solid #31506d;background:#0b1728;color:white;">
+        <button class="btn primary" style="margin-top:14px;" onclick="assignTeam()">Assign Team</button>
+    </div>
+
+    <div class="dashboard-section-heading"><h2 class="subheading">All SOS requests</h2>
+        <div class="toolbar"><label for="requestFilter">Show</label>
+        <select id="requestFilter" class="form-control" onchange="renderAllRequests()">
+            <option value="ALL">All</option><option value="OPEN">Open</option><option value="RECEIVED">Submitted</option><option value="ASSIGNED">Assigned</option>
+            <option value="EN_ROUTE">En route</option><option value="IN_PROGRESS">In progress</option><option value="RESOLVED">Completed</option><option value="CANCELLED">Cancelled</option>
+        </select></div></div>
+    <div class="table-wrap">
+        <table class="data-table stack">
+            <thead><tr><th>Code</th><th>Category</th><th>Severity</th><th>Requester</th><th>Status</th><th>Team</th><th>Created</th><th>Actions</th></tr></thead>
+            <tbody id="allRequestsBody"><tr><td colspan="8">Loading requests…</td></tr></tbody>
+        </table>
+    </div>
+
+    <h2 class="subheading">Rescue assignments</h2>
+    <div class="response-list" id="responseLiveList">
+        <p>Loading rescue assignments...</p>
+    </div>
+
+    <dialog id="actionDialog" class="app-dialog" aria-labelledby="actionTitle">
+        <form id="actionForm">
+            <h3 id="actionTitle"></h3>
+            <p id="actionIntro" class="muted"></p>
+            <div id="actionFields"></div>
+            <p id="actionError" class="form-error" role="alert" hidden></p>
+            <div class="dialog-actions">
+                <button type="button" class="btn-small" id="actionCancel">Cancel</button>
+                <button type="submit" class="btn-small btn-primary" id="actionSubmit">Save</button>
+            </div>
+        </form>
+    </dialog>
+</main>
+
+<div id="toast"></div>
+<footer>© 2026 Community Mesh</footer>
+<script src="/js/script.js?v=rbac-2"></script>
+<script>
+async function loadAssignOptions() {
+  try {
+    const [alerts, teams] = await Promise.all([
+      apiRequest("/api/sos/active").then(list => list.filter(alert => alert.status === "RECEIVED")),
+      apiRequest("/api/rescue/teams")
+    ]);
+    const sosSelect = document.getElementById("assignSosSelect");
+    const teamSelect = document.getElementById("assignTeamSelect");
+    sosSelect.replaceChildren(...(alerts.length
+      ? alerts.map(alert => new Option(`${alert.publicCode} — ${alert.category}`, alert.id))
+      : [new Option("No unassigned SOS", "")]));
+    const availableTeams = teams.filter(team => team.status === "AVAILABLE");
+    teamSelect.replaceChildren(...(availableTeams.length
+      ? availableTeams.map(team => new Option(`${team.name} (${team.status})`, team.id))
+      : [new Option("No available teams", "")]));
+  } catch (error) {
+    showMessage(error.message || "Could not load assignment options.");
+  }
+}
+
+async function createRescueTeam(event) {
+  event.preventDefault();
+  if (!requireLogin("Administrator login required.")) return;
+  try {
+    await apiRequest("/api/rescue/teams", {
+      method: "POST",
+      body: JSON.stringify({
+        name: document.getElementById("teamName").value.trim(),
+        specialty: document.getElementById("teamSpecialty").value.trim(),
+        memberCount: Number(document.getElementById("teamMembers").value),
+        latitude: document.getElementById("teamLatitude").value === "" ? null : Number(document.getElementById("teamLatitude").value),
+        longitude: document.getElementById("teamLongitude").value === "" ? null : Number(document.getElementById("teamLongitude").value)
+      })
+    });
+    event.target.reset();
+    document.getElementById("teamMembers").value = "4";
+    showMessage("Rescue team registered.");
+    loadAssignOptions();
+  } catch (error) {
+    showMessage(error.message || "Could not register rescue team.");
+  }
+}
+
+async function assignTeam() {
+  if (!requireLogin("Administrator login required.")) return;
+  const sosAlertId = Number(document.getElementById("assignSosSelect").value);
+  const teamId = Number(document.getElementById("assignTeamSelect").value);
+  if (!sosAlertId || !teamId) {
+    showMessage("Select both an SOS alert and a team.");
+    return;
+  }
+  try {
+    await apiRequest("/api/rescue/assign", {
+      method: "POST",
+      body: JSON.stringify({
+        sosAlertId,
+        teamId,
+        notes: document.getElementById("assignNotes").value.trim()
+      })
+    });
+    showMessage("Rescue team assigned.");
+    document.getElementById("assignNotes").value = "";
+    loadAssignOptions();
+    loadRescueTracking();
+    loadAllRequests();
+  } catch (error) {
+    showMessage(error.message || "Could not assign team.");
+  }
+}
+
+</script>
+</body>
+</html>

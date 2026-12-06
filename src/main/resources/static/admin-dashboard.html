@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Community Mesh</title>
+    <link rel="stylesheet" href="/css/style.css?v=rbac-2">
+</head>
+<body data-guard="ADMIN">
+<nav>
+    <div class="logo">Community<span>Mesh</span></div>
+    <ul></ul>
+    <div class="profile-menu">
+        <button class="profile-trigger" type="button" aria-expanded="false" onclick="toggleProfileMenu(event)">
+            <span class="profile-avatar">👤</span><span class="profile-trigger-label">Account</span> ▾
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+            <div class="profile-dropdown-head"><strong id="menuUserName">My Account</strong><small id="menuUserEmail">Not logged in</small></div>
+            <a href="profile.html">👤 My Profile</a>
+            <a href="login.html" data-auth-link="login">↪ Login</a>
+            <a href="signup.html" data-auth-link="signup">＋ Sign Up</a>
+            <button type="button" id="logoutButton" onclick="logoutUser()">⇥ Logout</button>
+        </div>
+    </div>
+</nav>
+
+<main class="page">
+    <div class="section-title">
+        <h2>Admin <span>Command Center</span></h2>
+        <p>System-wide view of requests, rescuers and activity. Visible to administrators only.</p>
+    </div>
+    <div class="dashboard">
+        <div class="stat-card"><div class="stat-icon">🆘</div><h3 id="sosCount" class="skeleton skeleton-number" role="status" aria-label="Loading active SOS requests">&nbsp;</h3><p>Active SOS requests</p></div>
+        <div class="stat-card"><div class="stat-icon">⏳</div><h3 id="statPending" class="skeleton skeleton-number" role="status" aria-label="Loading pending requests">&nbsp;</h3><p>Pending (unassigned)</p></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><h3 id="statCompleted" class="skeleton skeleton-number" role="status" aria-label="Loading completed rescues">&nbsp;</h3><p>Completed rescues</p></div>
+        <div class="stat-card"><div class="stat-icon">🧑‍🚒</div><h3 id="statAvailable" class="skeleton skeleton-number" role="status" aria-label="Loading available rescuers">&nbsp;</h3><p>Available rescue teams</p></div>
+        <div class="stat-card"><div class="stat-icon">🚑</div><h3 id="teamsDeployed" class="skeleton skeleton-number" role="status" aria-label="Loading deployed teams">&nbsp;</h3><p>Teams deployed</p></div>
+        <div class="stat-card"><div class="stat-icon">⚠️</div><h3 id="incidents" class="skeleton skeleton-number" role="status" aria-label="Loading active incidents">&nbsp;</h3><p>Active incidents</p></div>
+        <div class="stat-card"><div class="stat-icon">📡</div><h3 id="nodes" class="skeleton skeleton-number" role="status" aria-label="Loading active mesh nodes">&nbsp;</h3><p>Active mesh nodes</p></div>
+    </div>
+
+    <div class="dashboard-section-heading"><h2 class="subheading">Rescue pipeline</h2><a class="dashboard-text-link" href="response.html">Manage operations</a></div>
+    <div class="progress-container five">
+        <div><span>Submitted</span><strong id="statReceived" class="skeleton skeleton-number">&nbsp;</strong></div>
+        <div><span>Assigned</span><strong id="statAssigned" class="skeleton skeleton-number">&nbsp;</strong></div>
+        <div><span>En route</span><strong id="statEnRoute" class="skeleton skeleton-number">&nbsp;</strong></div>
+        <div><span>In progress</span><strong id="statInProgress" class="skeleton skeleton-number">&nbsp;</strong></div>
+        <div><span>Completed</span><strong id="statResolved" class="skeleton skeleton-number">&nbsp;</strong></div>
+    </div>
+
+    <div class="dashboard-section-heading"><h2 class="subheading">Active SOS requests</h2><a class="dashboard-text-link" href="response.html">Assign teams</a></div>
+    <div class="incident-grid" id="dashboardSosGrid" aria-busy="true" aria-live="polite"><div class="dashboard-skeleton-card" aria-hidden="true"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="dashboard-skeleton-card" aria-hidden="true"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div></div>
+
+    <div class="dashboard-section-heading"><h2 class="subheading">Active incidents</h2><a class="dashboard-text-link" href="incidents.html">All incidents</a></div>
+    <div class="incident-grid" id="dashboardIncidentGrid" aria-busy="true" aria-live="polite"><div class="dashboard-skeleton-card" aria-hidden="true"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div><div class="dashboard-skeleton-card" aria-hidden="true"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div></div>
+
+    <div class="dashboard-section-heading"><h2 class="subheading">Recent activity</h2><a class="dashboard-text-link" href="admin-reports.html">Full log</a></div>
+    <ul class="activity-list" id="dashboardActivity"><li class="muted">Loading…</li></ul>
+
+    <div class="dashboard-live-row">
+        <p id="dashboardUpdatedAt" class="profile-note" aria-live="polite">Loading live data…</p>
+        <button class="dashboard-refresh" id="dashboardRefreshButton" type="button" onclick="loadDashboard({ notifyOnError: true })">Refresh now</button>
+    </div>
+    <section class="dashboard-actions" aria-labelledby="dashboardActionsTitle">
+        <h2 id="dashboardActionsTitle">Quick actions</h2>
+        <div class="dashboard-action-links">
+            <a class="dashboard-action primary" href="response.html">Rescue operations</a>
+            <a class="dashboard-action" href="admin-users.html">Manage users</a>
+            <a class="dashboard-action" href="admin-reports.html">Reports &amp; activity</a>
+            <a class="dashboard-action" href="incidents.html">Review incidents</a>
+        </div>
+    </section>
+</main>
+
+<div id="toast"></div>
+<footer>© 2026 Community Mesh | Disaster Management System</footer>
+
+<script src="/js/script.js?v=rbac-2"></script>
+</body>
+</html>

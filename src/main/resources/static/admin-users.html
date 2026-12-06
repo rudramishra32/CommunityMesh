@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users | Community Mesh</title>
+    <link rel="stylesheet" href="/css/style.css?v=rbac-2">
+</head>
+<body data-guard="ADMIN">
+<nav>
+    <div class="logo">Community<span>Mesh</span></div>
+    <ul></ul>
+    <div class="profile-menu">
+        <button class="profile-trigger" type="button" aria-expanded="false" onclick="toggleProfileMenu(event)">
+            <span class="profile-avatar">👤</span><span class="profile-trigger-label">Account</span> ▾
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+            <div class="profile-dropdown-head"><strong id="menuUserName">My Account</strong><small id="menuUserEmail">Not logged in</small></div>
+            <a href="profile.html">👤 My Profile</a>
+            <a href="login.html" data-auth-link="login">↪ Login</a>
+            <a href="signup.html" data-auth-link="signup">＋ Sign Up</a>
+            <button type="button" id="logoutButton" onclick="logoutUser()">⇥ Logout</button>
+        </div>
+    </div>
+</nav>
+
+<main class="page">
+    <div class="section-title">
+        <h2>User &amp; <span>Rescuer Management</span></h2>
+        <p>Change roles, link rescuers to teams, and enable or disable accounts. Changes take effect immediately and are recorded in the activity log.</p>
+    </div>
+    <div class="toolbar">
+        <label for="userRoleFilter">Show</label>
+        <select id="userRoleFilter" class="form-control" onchange="loadAdminUsers()">
+            <option value="">All users</option><option value="CITIZEN">Citizens</option><option value="RESPONDER">Rescuers</option><option value="ADMIN">Administrators</option>
+        </select>
+        <span id="usersCount" class="muted" aria-live="polite"></span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table stack">
+            <thead><tr><th>User</th><th>Role</th><th>Rescue team</th><th>Status</th><th>Last active</th><th>Actions</th></tr></thead>
+            <tbody id="usersBody"><tr><td colspan="6">Loading users…</td></tr></tbody>
+        </table>
+    </div>
+    <p class="profile-note">Promoting someone to Rescuer without choosing a team creates an individual team for them automatically. An account that has an active assignment cannot be demoted or unlinked until that assignment is closed or reassigned.</p>
+</main>
+
+<div id="toast"></div>
+<footer>© 2026 Community Mesh | Disaster Management System</footer>
+
+<script src="/js/script.js?v=rbac-2"></script>
+</body>
+</html>

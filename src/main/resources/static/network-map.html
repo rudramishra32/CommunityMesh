@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Community Mesh | Network Map</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="/css/style.css?v=rbac-2">
+    <style>
+        #map { height: 70vh; width: 100%; border-radius: 14px; border: 1px solid #31506d; }
+        .map-legend { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0 22px; color:#b5c5d5; }
+        .map-legend span { display:inline-flex; align-items:center; gap:6px; }
+    </style>
+</head>
+<body data-guard="AUTH">
+<nav>
+    <div class="logo">Community<span>Mesh</span></div>
+    <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="sos.html">SOS</a></li>
+        <li><a href="mesh.html">Mesh Communication</a></li>
+        <li><a href="network-map.html">Network Map</a></li>
+        <li><a href="incidents.html">Incidents</a></li>
+        <li><a href="response.html">Rescue Tracking</a></li>
+    </ul>
+    <div class="profile-menu">
+        <button class="profile-trigger" type="button" aria-expanded="false" onclick="toggleProfileMenu(event)">
+            <span class="profile-avatar">👤</span><span class="profile-trigger-label">Account</span> ▾
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+            <div class="profile-dropdown-head"><strong id="menuUserName">My Account</strong><small id="menuUserEmail">Not logged in</small></div>
+            <a href="profile.html">👤 My Profile</a>
+            <a href="login.html" data-auth-link="login">↪ Login</a>
+            <a href="signup.html" data-auth-link="signup">＋ Sign Up</a>
+            <button type="button" id="logoutButton" onclick="logoutUser()">⇥ Logout</button>
+        </div>
+    </div>
+</nav>
+
+<main class="page">
+    <div class="section-title">
+        <h2>Live <span>Network Map</span></h2>
+        <p>SOS alerts, rescue teams, incidents, and mesh nodes from the live database.</p>
+    </div>
+    <div class="map-legend">
+        <span>🆘 SOS</span>
+        <span>🚑 Rescue team</span>
+        <span>📡 Mesh node</span>
+        <span>⚠ Incident zone</span>
+    </div>
+    <div id="map"></div>
+    <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn primary" onclick="locateUser()">Locate Me</button>
+        <button class="btn secondary" onclick="registerCurrentNode()">Register This Device as Node</button>
+    </div>
+</main>
+
+<div id="toast"></div>
+<footer>© 2026 Community Mesh</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/js/script.js?v=rbac-2"></script>
+<script>
+const map = L.map("map").setView([28.6139, 77.2090], 13);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19,
+  attribution: "&copy; OpenStreetMap"
+}).addTo(map);
+
+function createMarkerIcon(color, emoji) {
+  return L.divIcon({
+    className: "custom-marker",
+    html: `<div style="background:${color};width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid white;box-shadow:0 0 8px rgba(0,0,0,.4);">${emoji}</div>`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 17]
+  });
+}
+
+function locateUser() {
+  if (!navigator.geolocation) {
+    showMessage("Geolocation is not supported.");
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(position => {
+    const lat = position.coords.latitude;
+    const lng = position.coords.longitude;
+    map.setView([lat, lng], 15);
+    L.marker([lat, lng], { icon: createMarkerIcon("#00e676", "📍") })
+      .addTo(map)
+      .bindPopup("Your current location")
+      .openPopup();
+  }, error => showMessage(error.code === error.PERMISSION_DENIED
+    ? "Location permission was denied."
+    : "Your location could not be determined."));
+}
+
+async function registerCurrentNode() {
+  if (!requireLogin("Login required to register a network node.")) return;
+  const register = async (latitude, longitude) => {
+    try {
+      const node = await apiRequest("/api/nodes", {
+        method: "POST",
+        body: JSON.stringify({
+          displayName: (getCachedUser()?.firstName || "Device") + " Node",
+          nodeType: "DEVICE",
+          latitude,
+          longitude
+        })
+      });
+      showMessage("Registered " + node.nodeCode);
+      loadNetworkMapData(map, createMarkerIcon);
+    } catch (error) {
+      showMessage(error.message || "Could not register node.");
+    }
+  };
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => register(pos.coords.latitude, pos.coords.longitude),
+      () => register(null, null)
+    );
+  } else {
+    register(null, null);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadNetworkMapData(map, createMarkerIcon);
+});
+</script>
+</body>
+</html>

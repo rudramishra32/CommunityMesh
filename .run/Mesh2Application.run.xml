@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Mesh2Application (demo data)" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="org.example.mesh2.Mesh2Application" />
+    <module name="mesh2" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <envs>
+      <env name="MESH_SEED_DEMO_DATA" value="true" />
+    </envs>
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

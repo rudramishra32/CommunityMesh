@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incidents | Community Mesh</title>
+    <link rel="stylesheet" href="/css/style.css?v=rbac-2">
+</head>
+<body data-guard="AUTH">
+<nav>
+    <div class="logo">Community<span>Mesh</span></div>
+    <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="sos.html">SOS</a></li>
+        <li><a href="mesh.html">Mesh Communication</a></li>
+        <li><a href="network-map.html">Network Map</a></li>
+        <li><a href="incidents.html">Incidents</a></li>
+        <li><a href="response.html">Rescue Tracking</a></li>
+    </ul>
+    <div class="profile-menu">
+        <button class="profile-trigger" type="button" aria-expanded="false" onclick="toggleProfileMenu(event)">
+            <span class="profile-avatar">👤</span><span class="profile-trigger-label">Account</span> ▾
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+            <div class="profile-dropdown-head"><strong id="menuUserName">My Account</strong><small id="menuUserEmail">Not logged in</small></div>
+            <a href="profile.html">👤 My Profile</a>
+            <a href="login.html" data-auth-link="login">↪ Login</a>
+            <a href="signup.html" data-auth-link="signup">＋ Sign Up</a>
+            <button type="button" id="logoutButton" onclick="logoutUser()">⇥ Logout</button>
+        </div>
+    </div>
+</nav>
+
+<main class="page">
+    <div class="section-title">
+        <h2>Multi-Incident <span>Alerts</span></h2>
+        <p>Monitor disasters from the live incident database.</p>
+    </div>
+
+    <div class="filters">
+        <button onclick="filterIncidents('all')">All</button>
+        <button onclick="filterIncidents('flood')">Flood</button>
+        <button onclick="filterIncidents('earthquake')">Earthquake</button>
+        <button onclick="filterIncidents('fire')">Fire</button>
+        <button onclick="filterIncidents('cyclone')">Cyclone</button>
+    </div>
+
+    <div class="incident-grid" id="incidentLiveGrid">
+        <p>Loading incidents...</p>
+    </div>
+
+    <section data-visible-to="ADMIN" hidden>
+    <div class="section-title" style="margin-top:40px;">
+        <h2>Create <span>Incident</span></h2>
+        <p>Administrators can open a new incident record.</p>
+    </div>
+    <form class="sos-panel" onsubmit="createIncident(event)" style="max-width:640px;">
+        <div class="type-grid" style="grid-template-columns:1fr 1fr; gap:12px;">
+            <input id="incidentTitle" placeholder="Title" required>
+            <select id="incidentType" required>
+                <option value="FLOOD">Flood</option>
+                <option value="EARTHQUAKE">Earthquake</option>
+                <option value="FIRE">Fire</option>
+                <option value="CYCLONE">Cyclone</option>
+            </select>
+            <input id="incidentSector" placeholder="Sector / area" required>
+            <select id="incidentSeverity">
+                <option>CRITICAL</option>
+                <option selected>HIGH</option>
+                <option>MEDIUM</option>
+                <option>LOW</option>
+            </select>
+        </div>
+        <div class="type-grid" style="grid-template-columns:1fr 1fr; gap:12px;">
+            <input id="incidentLatitude" type="number" step="any" min="-90" max="90" placeholder="Latitude (optional)">
+            <input id="incidentLongitude" type="number" step="any" min="-180" max="180" placeholder="Longitude (optional)">
+        </div>
+        <textarea id="incidentDescription" placeholder="Description" rows="3" style="width:100%;margin-top:12px;padding:10px;border-radius:8px;border:1px solid #31506d;background:#0b1728;color:white;"></textarea>
+        <button class="btn primary" type="submit" style="margin-top:14px;">Create Incident</button>
+    </form>
+    </section>
+</main>
+
+<div id="toast"></div>
+<footer>© 2026 Community Mesh</footer>
+<script src="/js/script.js?v=rbac-2"></script>
+<script>
+async function createIncident(event) {
+  event.preventDefault();
+  if (!requireLogin("Administrator login required.")) return;
+  try {
+    await apiRequest("/api/incidents", {
+      method: "POST",
+      body: JSON.stringify({
+        title: document.getElementById("incidentTitle").value.trim(),
+        type: document.getElementById("incidentType").value,
+        sector: document.getElementById("incidentSector").value.trim(),
+        description: document.getElementById("incidentDescription").value.trim(),
+        severity: document.getElementById("incidentSeverity").value,
+        latitude: document.getElementById("incidentLatitude").value === "" ? null : Number(document.getElementById("incidentLatitude").value),
+        longitude: document.getElementById("incidentLongitude").value === "" ? null : Number(document.getElementById("incidentLongitude").value)
+      })
+    });
+    showMessage("Incident created.");
+    event.target.reset();
+    loadIncidentsPage();
+  } catch (error) {
+    showMessage(error.message || "Could not create incident.");
+  }
+}
+</script>
+</body>
+</html>
