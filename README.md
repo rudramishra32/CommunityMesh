@@ -1,153 +1,335 @@
-Community Mesh Network
-A local Wi-Fi emergency-response platform for coordinating SOS requests, rescue teams, incidents, and community communication when mobile networks are unreliable.
+# 🌐 Community Mesh Network
+### Local Wi-Fi Based Emergency Response & Community Coordination System
 
-Community Mesh Network helps a community coordinate during a local emergency from devices connected to the same Wi-Fi network or mobile hotspot. Citizens can raise SOS requests, rescuers can manage assigned work, and administrators can coordinate the response from one secure dashboard.
+<p align="center">
+  A local-network emergency response platform designed to help communities coordinate SOS requests, rescue operations, incident reporting, and communication when mobile networks are unreliable.
+</p>
 
-Why it matters
-During a disruption, people need a simple local system to report emergencies and organise help. This project keeps the workflow on a local network:
+---
 
-Citizens can sign up, send SOS alerts, and follow their request status.
-Rescuers see their team's assignments, share updates, and advance rescue progress.
-Administrators manage incidents, users, rescue teams, assignments, reports, and network nodes.
-Everyone on the local network can use the real-time community messaging feature.
-Important
+## 📌 Overview
 
-This is a LAN / same-Wi-Fi application with a central Spring Boot server. It is not a phone-to-phone, multi-hop radio mesh, and it does not contact real emergency services.
+**Community Mesh Network** is a community-based emergency response and coordination platform that operates over a shared Wi-Fi network or mobile hotspot.
 
-Features
-Secure signup and login with encrypted passwords and session tokens
-Role-based access control for Citizen, Responder, and Administrator accounts
-SOS requests with category, severity, description, location, and live timeline
-Rescue-team assignment, reassignment, status tracking, and responder updates
-Incident management with archive support
-Community mesh chat over WebSocket
-Live dashboard statistics, reports, activity log, and network map
-User profiles and emergency contacts
-Local-network access from phones and laptops
-Quick start
-Requirements
-Java 17 or later (Java 26 is supported locally)
-Maven 3.9 or later
-Run the application
+The system provides a centralised platform where citizens can raise emergency SOS requests, responders can manage rescue assignments, and administrators can coordinate emergency operations through a unified dashboard.
+
+It is designed to support communication and coordination within a local community when conventional mobile connectivity is unavailable or unreliable.
+
+### 🎯 Project Objectives
+
+- Enable citizens to report emergencies through SOS requests.
+- Improve coordination between citizens, responders, and administrators.
+- Provide real-time updates on rescue operations.
+- Support incident management and community communication.
+- Allow access from multiple devices connected to the same local network.
+
+---
+
+## ✨ Key Features
+
+### 🔐 Authentication & User Management
+- Secure signup and login.
+- Encrypted password storage.
+- Session-token-based authentication.
+- Role-based access control.
+- Citizen, Responder, and Administrator accounts.
+- User profiles and emergency contacts.
+
+### 🚨 SOS Emergency Management
+- Create emergency SOS requests.
+- Specify emergency category, severity, description, and location.
+- Track request status through a live timeline.
+- View and manage emergency requests according to user permissions.
+
+### 🚑 Rescue Team Coordination
+- Assign and reassign rescue teams.
+- Track rescue operation progress.
+- Allow responders to update assigned work.
+- Monitor rescue status and team activities.
+
+**Rescue Workflow:**
+
+`Submitted → Assigned → En Route → In Progress → Completed`
+
+An SOS request can also be cancelled.
+
+### 📍 Incident Management
+- Create and manage incidents.
+- Maintain incident records.
+- Support incident archiving.
+- Coordinate incident-related activities.
+
+### 💬 Community Communication
+- Local community messaging.
+- WebSocket-based communication.
+- Communication between devices connected to the same network.
+
+### 📊 Administration & Monitoring
+- Dashboard statistics.
+- Activity logs.
+- Reports and administrative controls.
+- User and rescue-team management.
+- Network-node management.
+- Network map visualisation.
+
+---
+
+## 👥 User Roles & Permissions
+
+| Capability | Citizen | Responder | Administrator |
+|---|:---:|:---:|:---:|
+| Signup and login | ✅ | ✅ | ✅ |
+| Edit own profile | ✅ | ✅ | ✅ |
+| Create SOS requests | ✅ | ✅ | ✅ |
+| View own SOS requests | ✅ | — | — |
+| View assigned rescue work | — | ✅ | ✅ |
+| Update rescue progress | — | ✅ | ✅ |
+| Manage users and teams | — | — | ✅ |
+| Manage incidents | — | — | ✅ |
+| Manage network nodes | — | — | ✅ |
+| View reports and activity logs | — | — | ✅ |
+
+---
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Java 17+ | Core application development |
+| Spring Boot | Backend application framework |
+| Spring Web | REST API development |
+| Spring Security / Custom Authentication | Authentication and access control |
+| H2 Database | Local database storage |
+| WebSocket | Real-time communication |
+| HTML, CSS, JavaScript | Frontend development |
+| Leaflet / OpenStreetMap | Network map visualisation |
+| Maven | Dependency and build management |
+
+---
+
+## 🏗️ Project Architecture
+
+The application follows a modular backend structure that separates major functional responsibilities.
+
+```text
+CommunityMesh/
+│
+├── src/
+│   └── main/
+│       ├── java/org/example/mesh2/
+│       │   ├── account/       # Accounts and profiles
+│       │   ├── auth/          # Authentication and access control
+│       │   ├── sos/           # Emergency SOS management
+│       │   ├── incident/      # Incident management
+│       │   ├── rescue/        # Rescue teams and assignments
+│       │   ├── mesh/          # Messaging and WebSocket
+│       │   ├── node/          # Network-node management
+│       │   ├── dashboard/     # Dashboard and statistics
+│       │   └── config/        # Application configuration
+│       │
+│       └── resources/
+│           └── static/        # HTML, CSS, JavaScript and docs
+│
+├── scripts/
+│   ├── provision-admin.ps1
+│   └── smoke-test.ps1
+│
+├── pom.xml
+└── README.md
+```
+
+---
+
+## 🚀 Getting Started
+
+### Prerequisites
+
+Make sure the following software is installed:
+
+- Java Development Kit (JDK) 17 or later.
+- Apache Maven 3.9 or later.
+- IntelliJ IDEA or another Java IDE.
+- Git (optional, for cloning the repository).
+
+### 1. Clone the Repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+### 2. Open the Project
+
+Open the project folder containing `pom.xml` in IntelliJ IDEA and allow Maven to import the dependencies.
+
+### 3. Run the Application
+
+From the project root directory, execute:
+
+```bash
 mvn spring-boot:run
+```
 
-Open the application on the server laptop:
+### 4. Open the Application
 
+Once the application starts, open:
+
+```text
 http://localhost:18082/
-To stop the application, press Ctrl+C in the terminal that started it.
+```
 
-First administrator
-The application starts with an empty database unless demo data is explicitly enabled.
+To stop the application, press `Ctrl + C` in the terminal.
 
-To create the first administrator in a new local H2 database, first stop every running instance of the application, then run:
+---
 
-.\scripts\provision-admin.ps1
-The script creates admin@communitymesh.local, generates a one-time password, and prints it once. Save that password before closing the terminal. The embedded H2 database permits only one process at a time; provisioning will fail if the web application is still running.
+## 📱 Access from Multiple Devices
 
-For this current local database, the manually provisioned administrator is:
+The application can be accessed from other devices connected to the same Wi-Fi network or mobile hotspot.
 
-Email:    admin@mesh.com
-Password: Admin@123456
-Warning
+1. Start the Spring Boot application on the host laptop.
+2. Connect the laptop and mobile device to the same network.
+3. Find the laptop's local IPv4 address.
+4. Open the application using the laptop's IP address and port.
 
-The listed account is for this local development database only. Change its password or remove this documentation before sharing the project or deploying it anywhere outside a private demo environment.
+Example:
 
-Demo data
-Demo accounts and sample records are optional. To create them in a new, empty database:
+```text
+http://<LAPTOP-IP>:18082/mesh.html
+```
 
+**Note:** `localhost` refers to the device being used. Therefore, a phone must use the laptop's local network IP address rather than `localhost`.
+
+Depending on the network configuration, firewall permissions or device-isolation settings may need adjustment.
+
+---
+
+## 🧪 Testing & Verification
+
+The project includes automated tests and manual verification procedures.
+
+### Run Automated Tests
+
+```bash
+mvn test
+```
+
+The test suite covers areas including:
+
+- Application startup.
+- Login rate limiting.
+- Access control.
+- SOS request visibility.
+- Rescue workflow.
+- Administrator authorisation.
+
+### Run the HTTP Smoke Test
+
+Start the application with demo data enabled, then execute:
+
+```powershell
+.\scripts\smoke-test.ps1
+```
+
+The smoke test expects the demo accounts to be available and creates sample records for testing.
+
+### Manual End-to-End Testing
+
+1. Sign in as a Citizen and create an SOS request.
+2. Sign in as an Administrator and assign a rescue team.
+3. Sign in as the assigned Responder and update the rescue status.
+4. Return to the Citizen dashboard and verify the SOS timeline.
+5. Open the community messaging feature on another connected device and test communication.
+
+---
+
+## 🔌 API Overview
+
+The backend exposes REST APIs for the following functional modules:
+
+| Module | Responsibility |
+|---|---|
+| Accounts | Signup, login and profile management |
+| SOS | Emergency request creation and tracking |
+| Incidents | Incident creation and administration |
+| Rescue | Team assignments and progress updates |
+| Messaging | Community communication |
+| Dashboard | Statistics and monitoring |
+| Administration | User management and reports |
+| Nodes | Network-node management |
+
+Protected write requests use the following authentication header:
+
+```http
+X-Auth-Token: <authentication-token>
+```
+
+---
+
+## ⚙️ Database & Demo Configuration
+
+The application uses an embedded H2 database for local development.
+
+Demo data is optional and can be enabled using:
+
+```powershell
 $env:MESH_SEED_DEMO_DATA = "true"
 mvn spring-boot:run
+```
 
-Role	Email	Password
-Administrator	admin@mesh.local	password123
-Responder	responder@mesh.local	password123
-Responder	responder2@mesh.local	password123
-Citizen	citizen@mesh.local	password123
-Citizen	citizen2@mesh.local	password123
-Demo data is inserted only when the database has no users. Turning off MESH_SEED_DEMO_DATA does not remove existing records.
+Demo records are inserted only when the database contains no users.
 
-Use it from a phone
-Start the application on the laptop.
-Connect the laptop and phone to the same Wi-Fi network or hotspot.
-On Windows, run ipconfig and find the laptop's active Wi-Fi IPv4 address.
-On the phone, open http://<LAPTOP-IP>:18082/mesh.html.
-For the current local hotspot setup, the laptop address is 10.69.26.62, so the phone URL is:
+For a fresh local database, the first administrator can be provisioned using:
 
-http://10.69.26.62:18082/mesh.html
-localhost will not work on the phone: it refers to the phone itself, not the laptop.
+```powershell
+.\scripts\provision-admin.ps1
+```
 
-If Windows labels the Wi-Fi connection as Public, open PowerShell as Administrator and allow the application port for the hotspot subnet:
+The provisioning script generates a one-time password. Store it securely.
 
-New-NetFirewallRule -DisplayName "Community Mesh LAN (TCP 18082)" -Direction Inbound -Action Allow -Protocol TCP -LocalPort 18082 -RemoteAddress 10.69.26.0/24 -Profile Public
-If the phone still cannot connect, the hotspot may isolate connected devices. Disable device isolation if available, or use a standard router Wi-Fi network.
+**Security:** Never publish real passwords, tokens, private IP addresses, or database credentials in a public repository.
 
-Roles and permissions
-Capability	Citizen	Responder	Administrator
-Sign up, log in, and edit own profile	Yes	Yes	Yes
-Create SOS requests	Yes	Yes	Yes
-View own SOS requests and timeline	Yes	—	—
-View assigned team work	—	Own team	All teams
-Update rescue status	—	Next step only	Override allowed
-Manage users and rescue teams	—	—	Yes
-Manage incidents, nodes, reports, and activity log	—	—	Yes
-The rescue workflow is:
+---
 
-Submitted → Assigned → En Route → In Progress → Completed
-                              └──────────────→ Cancelled
-Verify the project
-Run the automated test suite:
+## 🔒 Security Considerations & Limitations
 
-mvn test
+- The application is designed for local-network demonstrations and development.
+- It uses a central Spring Boot server rather than phone-to-phone or multi-hop radio communication.
+- It does not automatically contact real emergency services.
+- The H2 console is disabled by default.
+- Local database credentials must never be exposed outside a private development environment.
+- Sessions are stored in browser localStorage.
+- WebSocket authentication currently uses a URL query parameter.
+- HTTPS, stronger session handling, and additional rate limiting should be implemented before production deployment.
+- Map imagery requires internet connectivity when using external OpenStreetMap tile services.
 
-The test suite includes application startup, login limiting, access control, SOS visibility, rescue workflow, and administrator authorisation checks.
+---
 
-For an HTTP-level demo smoke test, start the application with demo data enabled and then run:
+## 🔮 Future Improvements
 
-.\scripts\smoke-test.ps1
-The smoke test expects the demo accounts listed above and creates test SOS, incident, message, assignment, and node records.
+Potential areas for further development include:
 
-For a manual end-to-end check:
+- Stronger authentication and session management.
+- Improved offline-first functionality.
+- Enhanced network monitoring.
+- Additional emergency notification mechanisms.
+- Better deployment and production security.
+- Expanded reporting and analytics.
 
-Create or sign in to a Citizen account and send an SOS request.
-Sign in as an Administrator and assign an available rescue team.
-Sign in as the assigned Responder and advance the request status.
-Return to the Citizen dashboard and confirm that the timeline updates.
-Open Mesh Communication on another device connected to the same Wi-Fi network and send a message.
-API overview
-Protected write requests require this header:
+---
 
-X-Auth-Token: <token returned by login or signup>
-Area	Main endpoints
-Accounts	POST /api/accounts/signup, POST /api/accounts/login, `GET
-SOS	`POST
-Incidents	`POST
-Messaging	`GET
-Rescue	`GET
-Administration	GET /api/dashboard, GET /api/admin/users, GET /api/admin/reports
-Nodes	`GET
-Project structure
-src/main/java/org/example/mesh2/
-  account/       Accounts, authentication, and profile data
-  auth/          Session tokens, access policy, and request interceptor
-  sos/           SOS alerts and status timeline
-  incident/      Incident management
-  rescue/        Rescue teams and assignments
-  mesh/          Messaging and WebSocket support
-  node/          Network-node management
-  dashboard/     Statistics and map payloads
-  config/        Application, data seeding, and admin bootstrap configuration
+## 🎓 Project Information
 
-src/main/resources/static/
-  HTML pages, styles, JavaScript, and static documentation
-Technical notes and limitations
-The H2 console is disabled by default. For local troubleshooting only, set MESH_H2_CONSOLE_ENABLED=true before starting the app, then open http://localhost:18082/h2-console.
-The local H2 database uses sa with a blank password. Never expose the H2 console on a LAN or in production.
-Map tiles are loaded from Leaflet/OpenStreetMap services, so map imagery needs internet access even when the application server is local.
-Sessions are stored in browser localStorage, and WebSocket authentication uses a URL query parameter. Use HTTPS and add rate limiting before any real deployment.
-Existing database records are preserved when demo-data seeding is disabled.
-IntelliJ IDEA
-Open the folder containing pom.xml.
-Trust the project and allow Maven to finish importing.
-Select JDK 17 or later in File → Project Structure → Project.
-Run Mesh2Application (demo data) for demo accounts, or Mesh2Application (no demo data) for an empty database.
-Built as a local, college-ready emergency-response coordination project. # CommunityMesh
+**Project Name:** Community Mesh Network
+
+**Project Domain:** Emergency Response & Community Communication
+
+**Project Type:** Academic / Software Development Project
+
+**Primary Technologies:** Java, Spring Boot, H2, HTML, CSS, JavaScript and WebSocket.
+
+**Development Goal:** Build a local-network platform that supports emergency reporting, rescue coordination, and communication within a community.
+
+---
+
+<p align="center">
+  <b>Built to explore how technology can improve community emergency coordination.</b>
+</p>
