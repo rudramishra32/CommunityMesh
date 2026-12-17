@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Case Study &amp; Demo Credentials | Community Mesh</title>
+  <link rel="stylesheet" href="/css/style.css?v=design-1">
+</head>
+<body>
+<nav>
+  <div class="logo">Community<span>Mesh</span></div>
+  <ul>
+    <li><a href="/index.html">Home</a></li>
+    <li><a href="/login.html?mode=user">User Login</a></li>
+    <li><a href="/login.html?mode=admin">Admin Login</a></li>
+    <li><a href="/sos.html">SOS</a></li>
+  </ul>
+</nav>
+
+<main class="page">
+  <div class="section-title">
+    <h2>Project <span>Case Study</span></h2>
+    <p>Community Mesh: Disaster Response, SOS Dispatch &amp; Role-Based Rescue Coordination</p>
+  </div>
+
+  <section class="panel">
+    <h3 class="panel-title">1. Permanent Access Credentials (Vercel &amp; Local Demo)</h3>
+    <p class="muted" style="margin-bottom:14px;">Anyone opening the deployed website can sign in using the permanent User or Administrator credentials below.</p>
+    <div class="table-wrap">
+      <table class="data-table stack">
+        <thead>
+          <tr>
+            <th>Role</th>
+            <th>Login Portal</th>
+            <th>Permanent User ID / Email</th>
+            <th>Password</th>
+            <th>Capabilities</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="Role"><strong>Administrator</strong></td>
+            <td data-label="Portal"><a href="/login.html?mode=admin" style="color:var(--cm-cyan);">Admin Login</a></td>
+            <td data-label="User ID"><code>admin@mesh.local</code></td>
+            <td data-label="Password"><code>Admin@Mesh2026</code></td>
+            <td data-label="Capabilities">System-wide dashboard, view all SOS alerts, assign rescue teams, manage incidents, users &amp; reports</td>
+          </tr>
+          <tr>
+            <td data-label="Role"><strong>Public Visitor / Citizen</strong></td>
+            <td data-label="Portal"><a href="/login.html?mode=user" style="color:var(--cm-cyan);">User Login</a></td>
+            <td data-label="User ID"><code>user@mesh.local</code></td>
+            <td data-label="Password"><code>User@Mesh2026</code></td>
+            <td data-label="Capabilities">Submit emergency SOS alerts, view live tracking on My Dashboard, Mesh Chat &amp; Map</td>
+          </tr>
+          <tr>
+            <td data-label="Role"><strong>Field Rescuer</strong></td>
+            <td data-label="Portal"><a href="/login.html?mode=user" style="color:var(--cm-cyan);">User Login</a></td>
+            <td data-label="User ID"><code>responder@mesh.local</code></td>
+            <td data-label="Password"><code>password123</code></td>
+            <td data-label="Capabilities">View assigned missions, advance rescue status, share GPS availability</td>
+          </tr>
+          <tr>
+            <td data-label="Role"><strong>Demo Citizen (History)</strong></td>
+            <td data-label="Portal"><a href="/login.html?mode=user" style="color:var(--cm-cyan);">User Login</a></td>
+            <td data-label="User ID"><code>citizen@mesh.local</code></td>
+            <td data-label="Password"><code>password123</code></td>
+            <td data-label="Capabilities">Demonstrates multi-stage SOS history (<code>CM-1042</code>, <code>CM-1041</code>, <code>CM-1038</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3 class="panel-title">2. End-to-End Case Study Walkthrough</h3>
+    <ol style="margin:0 0 0 20px;line-height:1.8;color:var(--cm-text-soft);">
+      <li><strong>Citizen / Visitor SOS Dispatch:</strong> Open <a href="/login.html?mode=user" style="color:var(--cm-cyan);">User Login</a>, sign in with <code>user@mesh.local</code> / <code>User@Mesh2026</code>, go to <strong>SOS</strong>, choose an emergency category, and press the red <strong>SOS</strong> button. The alert generates a tracking code and appears immediately under <strong>My Dashboard</strong>.</li>
+      <li><strong>Administrator Command Triage:</strong> Sign out and open <a href="/login.html?mode=admin" style="color:var(--cm-cyan);">Admin Login</a> with <code>admin@mesh.local</code> / <code>Admin@Mesh2026</code>. Open the <strong>Admin Dashboard</strong> to monitor the incoming SOS, then assign an available rescue team in <strong>Rescue Operations</strong>.</li>
+      <li><strong>Rescuer Execution &amp; Completion:</strong> Sign in as <code>responder@mesh.local</code> / <code>password123</code> to progress the mission through <em>En Route → In Progress → Completed</em>, then verify the live timeline back on the citizen dashboard.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>© 2026 <strong>Community Mesh</strong> | Case Study &amp; Documentation</footer>
+</body>
+</html>

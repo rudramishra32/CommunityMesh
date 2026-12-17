@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Community Mesh</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css?v=design-1">
+</head>
+
+<body class="auth-body">
+<main class="auth-container">
+    <div class="auth-brand">
+        <span class="logo-main">Community</span><span>Mesh</span>
+    </div>
+
+    <div class="auth-card-panel">
+        <div class="auth-mode-tabs" role="tablist" aria-label="Login mode">
+            <button type="button" class="auth-mode-tab active" data-login-mode="user" role="tab" aria-selected="true" onclick="setLoginMode('user')">👤 User Login</button>
+            <button type="button" class="auth-mode-tab" data-login-mode="admin" role="tab" aria-selected="false" onclick="setLoginMode('admin')">🛡️ Admin Login</button>
+        </div>
+
+        <h1 id="loginHeading">Welcome Back</h1>
+        <p class="subtitle" id="loginSubtitle">
+            Sign in with your citizen, visitor, or responder account.
+        </p>
+
+        <div id="message" role="status" aria-live="polite"></div>
+
+        <form onsubmit="loginUser(event)">
+            <div class="form-group">
+                <label for="email" id="emailLabel">User Email / ID</label>
+                <input
+                    type="email"
+                    id="email"
+                    placeholder="Enter your email (e.g. user@mesh.local)"
+                    required
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    placeholder="Enter your password"
+                    required
+                >
+            </div>
+
+            <div class="auth-options">
+                <label class="auth-remember">
+                    <input type="checkbox">
+                    Remember me
+                </label>
+
+                <a href="#" class="auth-forgot" onclick="event.preventDefault(); setMessage('User: user@mesh.local / User@Mesh2026 | Admin: admin@mesh.local / Admin@Mesh2026', false);">
+                    Forgot Password?
+                </a>
+            </div>
+
+            <button class="auth-submit-btn" id="loginSubmitBtn" type="submit">
+                USER LOGIN
+            </button>
+        </form>
+
+        <div id="visitorDemoBox" class="auth-demo-box">
+            <small>
+                <strong>Permanent User / Visitor Account</strong><br>
+                ID: <code>user@mesh.local</code> · Pass: <code>User@Mesh2026</code><br>
+                <span style="opacity:0.8;">Rescuer: <code>responder@mesh.local</code> · Pass: <code>password123</code></span>
+            </small>
+            <button type="button" class="auth-demo-btn" onclick="fillVisitorCredentials()">
+                Fill User Login
+            </button>
+        </div>
+
+        <div id="adminNoticeBox" class="auth-admin-note" hidden>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;text-align:left;">
+                <small>
+                    <strong>Permanent Administrator Account</strong><br>
+                    ID: <code>admin@mesh.local</code> · Pass: <code>Admin@Mesh2026</code>
+                </small>
+                <button type="button" class="auth-demo-btn" style="border-color:rgba(255,92,92,0.65);background:rgba(255,59,59,0.16);color:#ffb3b3;" onclick="fillAdminCredentials()">
+                    Fill Admin Login
+                </button>
+            </div>
+        </div>
+
+        <div id="signupPromptWrap">
+            <div class="auth-divider">
+                OR
+            </div>
+
+            <div class="auth-switch">
+                Don't have an account?
+                <a href="signup.html">
+                    Create Account
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <a href="index.html" class="back-home">
+        ← Back to Community Mesh
+    </a>
+</main>
+
+<script>
+let currentLoginMode = "user";
+
+function setMessage(text, isError) {
+    const message = document.getElementById("message");
+    if (!message) return;
+    if (!text) {
+        message.style.display = "none";
+        message.textContent = "";
+        message.classList.remove("error");
+        return;
+    }
+    message.textContent = text;
+    message.classList.toggle("error", Boolean(isError));
+    message.style.display = "block";
+}
+
+function setLoginMode(mode) {
+    currentLoginMode = mode === "admin" ? "admin" : "user";
+    const isAdminMode = currentLoginMode === "admin";
+    document.querySelectorAll(".auth-mode-tab").forEach((tab) => {
+        const active = tab.dataset.loginMode === currentLoginMode;
+        tab.classList.toggle("active", active);
+        tab.setAttribute("aria-selected", String(active));
+    });
+    const heading = document.getElementById("loginHeading");
+    const subtitle = document.getElementById("loginSubtitle");
+    const emailLabel = document.getElementById("emailLabel");
+    const emailInput = document.getElementById("email");
+    const submitBtn = document.getElementById("loginSubmitBtn");
+    const demoBox = document.getElementById("visitorDemoBox");
+    const adminNotice = document.getElementById("adminNoticeBox");
+    const signupWrap = document.getElementById("signupPromptWrap");
+
+    if (heading) heading.textContent = isAdminMode ? "Administrator Login" : "Welcome Back";
+    if (subtitle) {
+        subtitle.textContent = isAdminMode
+            ? "Sign in with the permanent administrator ID for full command and rescue control."
+            : "Sign in with your citizen, visitor, or responder account.";
+    }
+    if (emailLabel) emailLabel.textContent = isAdminMode ? "Admin ID / Email" : "User Email / ID";
+    if (emailInput) {
+        emailInput.placeholder = isAdminMode
+            ? "Enter administrator ID (admin@mesh.local)"
+            : "Enter your email (e.g. user@mesh.local)";
+    }
+    if (submitBtn) submitBtn.textContent = isAdminMode ? "ADMIN LOGIN" : "USER LOGIN";
+    if (demoBox) demoBox.hidden = isAdminMode;
+    if (adminNotice) adminNotice.hidden = !isAdminMode;
+    if (signupWrap) signupWrap.hidden = isAdminMode;
+    setMessage("", false);
+}
+
+function fillVisitorCredentials() {
+    setLoginMode("user");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    if (emailInput) emailInput.value = "user@mesh.local";
+    if (passwordInput) passwordInput.value = "User@Mesh2026";
+    setMessage("User account filled. Click USER LOGIN to continue.", false);
+}
+
+function fillAdminCredentials() {
+    setLoginMode("admin");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    if (emailInput) emailInput.value = "admin@mesh.local";
+    if (passwordInput) passwordInput.value = "Admin@Mesh2026";
+    setMessage("Administrator account filled. Click ADMIN LOGIN to continue.", false);
+}
+
+async function loginUser(event) {
+ event.preventDefault();
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const password=document.getElementById("password").value;
+ const button=document.getElementById("loginSubmitBtn") || event.currentTarget.querySelector('[type="submit"]');
+ const idleText = currentLoginMode === "admin" ? "ADMIN LOGIN" : "USER LOGIN";
+ setMessage("", false);
+ if(button){button.disabled=true;button.textContent="Signing in…";}
+ try {
+  const account=await apiRequest("/api/accounts/login",{method:"POST",body:JSON.stringify({email,password})});
+  if (currentLoginMode === "admin" && account.role !== "ADMIN") {
+    try {
+      await fetch("/api/accounts/logout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Auth-Token": account.token || "" },
+        body: "{}"
+      });
+    } catch {}
+    setMessage("This account does not have Administrator privileges. Switch to User Login.", true);
+    document.getElementById("password").value = "";
+    return;
+  }
+  if(typeof storeSession==="function"){storeSession(account);} else {
+    const users=JSON.parse(localStorage.getItem("communityMeshUsers")||"{}");
+    users[account.email]=account;
+    localStorage.setItem("communityMeshUsers",JSON.stringify(users));
+    localStorage.setItem("communityMeshCurrentUser",account.email);
+    if(account.token){localStorage.setItem("communityMeshAuthToken",account.token);}
+  }
+ } catch(error) { setMessage(error.message||"Could not sign in. Please try again.", true);return; }
+ finally {if(button){button.disabled=false;button.textContent=idleText;}}
+ setMessage("Login successful! Opening your dashboard...", false);
+ const who=(typeof getCachedUser==="function"&&getCachedUser())||{};
+ const wanted=typeof safeNextPage==="function"?safeNextPage(new URLSearchParams(location.search).get("next"),who.role):null;
+ setTimeout(()=>location.href=wanted||(typeof homeFor==="function"?homeFor(who.role):"index.html"),650);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const mode = new URLSearchParams(location.search).get("mode");
+    setLoginMode(mode === "admin" ? "admin" : "user");
+});
+</script>
+
+<script src="/js/script.js?v=design-1"></script>
+</body>
+</html>

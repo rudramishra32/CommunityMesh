@@ -1,0 +1,7 @@
+{
+  "name": "Community Mesh",
+  "description": "Community WiFi Emergency System for disaster response, SOS tracking, rescue coordination, and local mesh communication.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
