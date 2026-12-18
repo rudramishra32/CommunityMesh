@@ -1,0 +1,5 @@
+.aistudio/
+.data/
+.vercel/
+node_modules/
+Screenshot*.png

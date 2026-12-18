@@ -1116,10 +1116,11 @@ async function loadDashboard(options = {}) {
                     <span class="severity ${severityClass(alert.severity)}">${escapeHtml(alert.severity)}</span>
                     <h3>🆘 ${escapeHtml(alert.publicCode)} — ${escapeHtml(alert.category)}</h3>
                     <p>Reported by ${escapeHtml(alert.reporterName || "Community member")}</p>
-                    <p>${escapeHtml(alert.description || alert.locationLabel || "Location not provided")}</p>
+                    <p>${escapeHtml(alert.description || "Emergency reported")}</p>
+                    ${alert.locationLabel ? `<p><strong>Location:</strong> ${escapeHtml(alert.locationLabel)}</p>` : ""}
                     <p>Status: ${statusBadge(alert.status)}</p>
                     ${alert.latitude != null && alert.longitude != null
-                        ? `<p>Location: ${Number(alert.latitude).toFixed(5)}, ${Number(alert.longitude).toFixed(5)}</p>`
+                        ? `<p>GPS: ${Number(alert.latitude).toFixed(5)}, ${Number(alert.longitude).toFixed(5)}</p>`
                         : ""}
                 </div>
             `).join("") || `<div class="dashboard-empty"><strong>No active SOS requests</strong><p>There are no open emergency requests right now.</p><a href="sos.html">Open SOS page</a></div>`;
@@ -2140,7 +2141,9 @@ function initAmbientVisuals() {
         document.body.prepend(layer);
     }
 
-    const revealTargets = document.querySelectorAll(".feature-card, .flow-step, .stat-card, .panel, .sos-panel, .profile-card, .cta-banner");
+    if (document.body.dataset.guard) return;
+
+    const revealTargets = document.querySelectorAll(".feature-card, .flow-step");
     if (!revealTargets.length) return;
 
     const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -2159,6 +2162,11 @@ function initAmbientVisuals() {
     }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
 
     revealTargets.forEach((el, index) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.95) {
+            el.classList.add("cm-visible");
+            return;
+        }
         el.classList.add("cm-reveal");
         el.style.transitionDelay = `${Math.min((index % 6) * 55, 275)}ms`;
         observer.observe(el);
